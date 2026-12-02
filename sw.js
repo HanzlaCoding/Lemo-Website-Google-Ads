@@ -1,4 +1,4 @@
-const CACHE_NAME = 'limo-v9';
+const CACHE_NAME = 'limo-v10';
 
 self.addEventListener('install', e => {
   e.waitUntil(

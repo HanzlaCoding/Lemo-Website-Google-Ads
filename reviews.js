@@ -1,59 +1,38 @@
 (function (){
 'use strict';
 
-var BUSINESS_QUERY = 'Rush Hour Limo Marietta GA';
 var CARDS_VISIBLE = 3;
 
-var FALLBACK = [
+var PHL_REVIEWS = [
   {
-    author_name: 'Jessica M.', rating: 5, profile_photo_url: null,
-    text: 'Absolutely outstanding service! The driver arrived early, the vehicle was immaculate, and the entire experience felt truly first class. Will book again!',
+    author_name: 'Michael D.', rating: 5, profile_photo_url: null,
+    text: 'Booked an early-morning PHL airport pickup after an international flight. Our chauffeur tracked our arrival, met us curbside right on time, and made the ride into Center City effortless.',
     relative_time_description: '2 weeks ago'
   },
   {
-    author_name: 'David R.', rating: 5, profile_photo_url: null,
-    text: 'Rush Hour Limo exceeded every expectation. Professional, punctual, and the ride was incredibly smooth. Best limo service in Atlanta by far.',
+    author_name: 'Rachel S.', rating: 5, profile_photo_url: null,
+    text: 'We reserved a Mercedes Sprinter van for our executive team visiting Philadelphia. The vehicle was spotless inside and out, and our chauffeur navigated I-76 traffic like a true pro.',
+    relative_time_description: '3 weeks ago'
+  },
+  {
+    author_name: 'David K.', rating: 5, profile_photo_url: null,
+    text: 'Top-tier chauffeur service from booking to drop-off. Transparent flat-rate pricing for our PHL airport transfer with zero hidden surcharges. Punctual, courteous, and dependable.',
     relative_time_description: '1 month ago'
   },
   {
-    author_name: 'Amanda K.', rating: 5, profile_photo_url: null,
-    text: 'Used them for our wedding and it was flawless. The chauffeur was courteous and the sprinter was stunning inside. Couldn\'t have asked for better service!',
-    relative_time_description: '3 months ago'
-  },
-  {
-    author_name: 'Marcus T.', rating: 5, profile_photo_url: null,
-    text: 'Top-notch experience from booking to drop-off. The Mercedes Sprinter was spotless and our driver was incredibly professional. Highly recommend!',
-    relative_time_description: '2 months ago'
-  },
-  {
-    author_name: 'Sara L.', rating: 5, profile_photo_url: null,
-    text: 'I\'ve used many limo services and Rush Hour Limo is hands-down the best. On time, polished, car was pristine. Will book again without hesitation.',
-    relative_time_description: '6 weeks ago'
-  },
-  {
-    author_name: 'James P.', rating: 5, profile_photo_url: null,
-    text: 'Booked for a corporate airport run and the driver was 15 min early. Car was spotless, ride was silent and smooth. Our executives were impressed.',
+    author_name: 'Lauren P.', rating: 5, profile_photo_url: null,
+    text: 'Used [Prospect Company Name] for a full-day corporate roadshow across King of Prussia and Center City. Our chauffeur was 15 minutes early at every stop and the SUV was immaculate.',
     relative_time_description: '5 weeks ago'
   },
   {
-    author_name: 'Linda H.', rating: 5, profile_photo_url: null,
-    text: 'Rush Hour Limo made our anniversary night so special. The interior was beautifully set up, driver polite, and the whole experience was just magical.',
-    relative_time_description: '7 weeks ago'
-  },
-  {
-    author_name: 'Carlos V.', rating: 5, profile_photo_url: null,
-    text: 'Used for a bachelorette party and everything was perfect. The Sprinter was luxurious, driver professional and fun — everyone had the time of their lives!',
+    author_name: 'Thomas G.', rating: 5, profile_photo_url: null,
+    text: 'Booked a 14-passenger Mercedes Sprinter for a wedding party in Old City. Spacious, spotless, and stress-free from pickup to drop-off. Easily the best limo service in Greater Philadelphia.',
     relative_time_description: '2 months ago'
   },
   {
-    author_name: 'Patricia N.', rating: 5, profile_photo_url: null,
-    text: 'Exceptional from start to finish. Easy booking, transparent pricing, and a true professional driver. 10/10 would recommend Rush Hour Limo!',
-    relative_time_description: '3 months ago'
-  },
-  {
-    author_name: 'Kevin B.', rating: 5, profile_photo_url: null,
-    text: 'Best limo experience in Atlanta. Clean, on-time, professional, fair pricing. Our group of 12 were all impressed — we\'ll definitely be back.',
-    relative_time_description: '4 months ago'
+    author_name: 'Jennifer W.', rating: 5, profile_photo_url: null,
+    text: 'Our executives rely on [Prospect Company Name] for every PHL arrival. Instant confirmation, spotless vehicles, and vetted chauffeurs who know Philadelphia routes inside out.',
+    relative_time_description: '2 months ago'
   }
 ];
 
@@ -62,43 +41,14 @@ var vIndex = 0;
 var slideW = 0;
 var isJumping = false;
 
-window.loadRushHourReviews = function () {
-  if (window.google && window.google.maps && window.google.maps.places) {
-    resolvePlaceId();
-  } else {
-    buildCarousel(FALLBACK);
-  }
-};
-
-function resolvePlaceId() {
-  var svc = new google.maps.places.PlacesService(document.createElement('div'));
-  svc.findPlaceFromQuery({ query: BUSINESS_QUERY, fields: ['place_id'] },
-    function (results, status) {
-      if (status === google.maps.places.PlacesServiceStatus.OK && results && results[0])
-        fetchReviews(svc, results[0].place_id);
-      else
-        buildCarousel(FALLBACK);
-    });
+function initReviews() {
+  buildCarousel(PHL_REVIEWS);
 }
 
-function fetchReviews(svc, placeId) {
-  svc.getDetails({ placeId: placeId, fields: ['reviews', 'rating', 'user_ratings_total'] },
-    function (place, status) {
-      var live = [];
-      if (status === google.maps.places.PlacesServiceStatus.OK && place && place.reviews) {
-        live = place.reviews
-          .filter(function (r) { return r.rating === 5; })
-          .slice(0, 5);
-        updateStats(place.rating, place.user_ratings_total);
-      }
-      var seen = {};
-      live.forEach(function (r) { seen[r.author_name] = true; });
-      var extras = FALLBACK
-        .filter(function (r) { return !seen[r.author_name]; })
-        .slice(0, 5 - live.length);
-      var merged = live.concat(extras);
-      buildCarousel(merged.length ? merged : FALLBACK.slice(0, 5));
-    });
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initReviews);
+} else {
+  initReviews();
 }
 
 function buildCarousel(reviews) {
